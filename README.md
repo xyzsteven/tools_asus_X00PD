@@ -4,8 +4,8 @@ Build, boot and test scripts for
 [kernel_asus_X00PD-4.9](https://github.com/xyzsteven/kernel_asus_X00PD-4.9).
 
 > [!WARNING]
-> These scripts need a rooted phone and were written for one test device. The kernel is only
-> booted from RAM with `fastboot boot`; nothing here flashes a partition.
+> These scripts need a rooted phone and were written for one test device. They only
+> boot the kernel from RAM with `fastboot boot`. The zip from `make-zip.sh` does write to the phone.
 
 ## Requirements
 
@@ -25,6 +25,16 @@ Build, boot and test scripts for
 A normal reboot returns to the installed kernel.
 
 `mkbootimg.py` expects boot image header v0 with an uncompressed ramdisk.
+
+## Make a zip for TWRP
+
+```sh
+./make-zip.sh [output.zip]
+```
+
+This packs the last build with [AnyKernel3](https://github.com/osm0sis/AnyKernel3) by osm0sis. The zip replaces
+the kernel in the boot partition and installs `overlay/k49.rc` to `/vendor/etc/init/`. A KernelSU-Next
+build is detected on its own, and its zip refuses to install next to Magisk.
 
 ## Tests
 
