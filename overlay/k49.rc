@@ -1,0 +1,6 @@
+on boot
+    chown system system /dev/adsprpc-smd-secure
+    chmod 0644 /dev/adsprpc-smd-secure
+
+on property:vendor.usb.configfs=1
+    setprop sys.usb.configfs 1

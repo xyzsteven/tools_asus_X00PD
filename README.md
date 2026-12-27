@@ -1,0 +1,72 @@
+# Kernel tools for the ASUS ZenFone Max M1 (X00P / X00PD)
+
+Build, boot and test scripts for
+[kernel_asus_X00PD-4.9](https://github.com/xyzsteven/kernel_asus_X00PD-4.9).
+
+> [!WARNING]
+> These scripts need a rooted phone and were written for one test device. The kernel is only
+> booted from RAM with `fastboot boot`; nothing here flashes a partition.
+
+## Requirements
+
+- Linux with `bash`, `git`, `curl`, `make`, `bc`, `python3`, `adb` and `fastboot`
+- A phone with an unlocked bootloader and Magisk root
+- The boot image of the installed ROM, patched by Magisk
+
+## Build and boot
+
+```sh
+./fetch.sh                      # kernel source and toolchains
+./build.sh Image.gz-dtb
+./mkbootimg.py backup/boot.img out/arch/arm64/boot/Image.gz-dtb overlay/k49.rc test.img
+./boot-ram.sh SERIAL test.img results/boot
+```
+
+A normal reboot returns to the installed kernel.
+
+`mkbootimg.py` expects boot image header v0 with an uncompressed ramdisk.
+
+## Tests
+
+Run these on the computer. They copy their counterpart from `device/` to the phone.
+
+| Script | What it checks |
+|---|---|
+| `boot-check.sh IMAGE LOGDIR` | Boots an image, then checks touch, LED, micro SD and kernel warnings |
+| `soak-test.sh start [minutes]` | Long run: eMMC and micro SD data, screen on time, touch controller errors |
+| `screen-test.sh start [minutes]` | Cycles the screen to provoke touch controller faults |
+| `sd-test.sh LOGDIR` | micro SD write, read back and sleep/wake |
+| `emmc-test.sh LOGDIR [seconds]` | eMMC hangs under load |
+| `idle-test.sh start` | Battery drain and suspend with the cable unplugged |
+| `touch-latency.sh start [seconds]` | Delay from the power key to the first touch |
+
+`soak-test.sh`, `screen-test.sh`, `idle-test.sh` and `touch-latency.sh` run in the background on
+the phone. Fetch their results with `results LOGDIR`.
+
+These have no wrapper. Push them to `/data/local/tmp` and run them as root with `sh`:
+
+| Script | What it checks |
+|---|---|
+| `device/cpu-device.sh` | Checksums on every core and frequency, CPU hotplug, 288 MB of RAM |
+| `device/network-device.sh` | Repeated Wi-Fi, mobile data, Bluetooth and airplane mode cycles |
+| `device/media-device.sh` | Brightness, rotation, sensors, vibrator, LED, video and audio |
+| `device/suspend-device.sh COUNT` | Suspend to RAM with RTC wake-up; create `/data/local/tmp/suspend` first and unplug the cable |
+| `device/emmc-idle-device.sh [seconds]` | eMMC hangs after idling |
+
+`boot-check.sh` and `screen-test.sh` also need `tpread`, a read-only GT917D register reader:
+
+```sh
+toolchain/clang-r416183b/bin/clang --target=aarch64-linux-android -nostdlib -static -O2 \
+  -fno-builtin -fuse-ld=lld -o tpread tpread.c
+adb push tpread /data/local/tmp/ && adb shell chmod 755 /data/local/tmp/tpread
+```
+
+## Privacy
+
+Kernel logs and partition backups can contain serial numbers, Wi-Fi names or the IMEI. Keep them
+in `results/` and `backup/`, which git ignores, and never publish them.
+
+## Credits
+
+- [danascape](https://github.com/danascape) for the X00P 4.9 kernel tree
+- Claude (Anthropic) for writing and testing these scripts

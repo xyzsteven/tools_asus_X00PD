@@ -1,0 +1,11 @@
+# Downloads and build output
+kernel/
+toolchain/
+downloads/
+logs/
+out/
+*.img
+__pycache__/
+# Private device data: partition backups can hold the IMEI, logs can hold serials and Wi-Fi names
+backup/
+results/
