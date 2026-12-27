@@ -10,7 +10,7 @@ while read u x < /proc/uptime; [ ${u%.*} -lt $deadline ]; do
   if screen_on; then sleep 5; continue; fi     # phone in use
   n=$((n+1)); input keyevent WAKEUP; sleep 3
   k=$(last_error)
-  if [ "$k" != "$prev" ]; then             # keep it on for 30 s: does the chip recover by itself?
+  if [ -n "$k" ] && [ "$k" != "$prev" ]; then             # keep it on for 30 s: does the chip recover by itself?
     g=$((g+1)); settings put global stay_on_while_plugged_in 7
     sleep 30; /data/local/tmp/tpread 1 > $D/chip-$n.txt 2>&1; dmesg | tail -n 400 > $D/dmesg-$n.txt
     settings put global stay_on_while_plugged_in $old; prev=$(last_error)
