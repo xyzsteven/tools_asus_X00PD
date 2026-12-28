@@ -71,6 +71,35 @@ toolchain/clang-r416183b/bin/clang --target=aarch64-linux-android -nostdlib -sta
 adb push tpread /data/local/tmp/ && adb shell chmod 755 /data/local/tmp/tpread
 ```
 
+## ROM
+
+`rom/` holds the scripts for the Nusantara 10 build. They expect this layout:
+
+```
+X00P-4.9/                 this repository, with kernel/ and toolchain/
+X00P-ROM/                 a copy of the content of rom/
+  device_asus_X00PD/      https://github.com/xyzsteven/device_asus_X00PD
+  vendor_asus_X00PD/      https://github.com/xyzsteven/vendor_asus_X00PD
+  nusantara-10/           the ROM source, see https://github.com/xyzsteven/manifest_asus_X00PD
+  logs/
+```
+
+The kernel must be on the branch `x00pd-4.9-ksu`. `toolchain/host/bin` must contain `bc` if the system has none.
+
+With this layout, do not add `x00pd.xml` to the ROM source. `link.sh` copies the device and vendor folders into it.
+
+| Script | What it does |
+|---|---|
+| `link.sh` | Copies the folders into the ROM source, links the kernel and compiler, applies the patches |
+| `build.sh TARGET...` | Runs `link.sh`, then builds targets |
+| `debug/zip.sh LOGNAME` | Builds the whole ROM zip and checks its content |
+| `debug/push.sh ZIP [OLD_ZIP]` | Copies the zip to the micro SD, compares it and reboots to TWRP |
+| `debug/check-install.sh` | In TWRP: compares the installed ROM with the build |
+| `debug/check-boot.sh NAME` | After a boot: saves the logs and lists crashes |
+| `test/restart.sh start [times]` | Reboots the phone several times and records every boot |
+
+`debug/push.sh` reboots the phone and deletes `OLD_ZIP` from the micro SD. `test/restart.sh` needs KernelSU-Next.
+
 ## Privacy
 
 Kernel logs and partition backups can contain serial numbers, Wi-Fi names or the IMEI. Keep them
