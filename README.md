@@ -117,6 +117,10 @@ Set `KERNEL=plain` to build without root. The default, `KERNEL=ksu`, includes Ke
 Kernel logs and partition backups can contain serial numbers, Wi-Fi names or the IMEI. Keep them
 in `results/` and `backup/`, which git ignores, and never publish them.
 
+## License
+
+[GPL-2.0](LICENSE), like the kernel. AnyKernel3, which `make-zip.sh` downloads, has its own license.
+
 ## Credits
 
 - [danascape](https://github.com/danascape) for the X00P 4.9 kernel tree
