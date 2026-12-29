@@ -9,3 +9,4 @@ __pycache__/
 # Private device data: partition backups can hold the IMEI, logs can hold serials and Wi-Fi names
 backup/
 results/
+/rom/test/hw/HwTest.jar

@@ -80,6 +80,7 @@ X00P-4.9/                 this repository, with kernel/ and toolchain/
 X00P-ROM/                 a copy of the content of rom/
   device_asus_X00PD/      https://github.com/xyzsteven/device_asus_X00PD
   vendor_asus_X00PD/      https://github.com/xyzsteven/vendor_asus_X00PD
+  keys_asus_X00PD/        your own signing keys, never public
   nusantara-10/           the ROM source, see https://github.com/xyzsteven/manifest_asus_X00PD
   logs/
 ```
@@ -93,10 +94,19 @@ With this layout, do not add `x00pd.xml` to the ROM source. `link.sh` copies the
 | `link.sh` | Copies the folders into the ROM source, links the kernel and compiler, applies the patches |
 | `build.sh TARGET...` | Runs `link.sh`, then builds targets |
 | `debug/zip.sh LOGNAME` | Builds the whole ROM zip and checks its content |
+| `debug/check-keys.sh` | Checks that no app is signed with the public test keys; `zip.sh` runs it too |
 | `debug/push.sh ZIP [OLD_ZIP]` | Copies the zip to the micro SD, compares it and reboots to TWRP |
 | `debug/check-install.sh` | In TWRP: compares the installed ROM with the build |
 | `debug/check-boot.sh NAME` | After a boot: saves the logs and lists crashes |
 | `test/restart.sh start [times]` | Reboots the phone several times and records every boot |
+| `test/full.sh start [rounds] [gap]` | Runs every automatic test on the phone, about 25 minutes a round |
+| `test/full.sh results LOGDIR` | Fetches the logs and prints one line per check |
+| `test/manual-device.sh` | After testing by hand: camera, torch, fingerprint and call events, crashes |
+
+`test/full.sh` covers apps, Wi-Fi, Bluetooth, micro SD, storage, screen, video, app compiler, CPU, RAM, sensors, speaker,
+microphone, GPS signal, crashes and SELinux denials. It runs without the computer once started. It needs a saved Wi-Fi network, root for the
+shell, no screen lock, and `test/hw/HwTest.jar`, which `test/hw/build.sh` compiles once from the ROM source. Camera, torch,
+fingerprint and calls need a person; afterwards run `adb shell "su -c sh" < test/manual-device.sh`.
 
 `debug/push.sh` reboots the phone and deletes `OLD_ZIP` from the micro SD. `test/restart.sh` needs KernelSU-Next.
 
