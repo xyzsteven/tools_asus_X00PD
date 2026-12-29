@@ -85,7 +85,7 @@ X00P-ROM/                 a copy of the content of rom/
   logs/
 ```
 
-The kernel must be on the branch `x00pd-4.9-ksu`. `toolchain/host/bin` must contain `bc` if the system has none.
+The kernel repository needs the branches `x00pd-4.9` and `x00pd-4.9-ksu`. `toolchain/host/bin` must contain `bc` if the system has none.
 
 With this layout, do not add `x00pd.xml` to the ROM source. `link.sh` copies the device and vendor folders into it.
 
@@ -93,7 +93,7 @@ With this layout, do not add `x00pd.xml` to the ROM source. `link.sh` copies the
 |---|---|
 | `link.sh` | Copies the folders into the ROM source, links the kernel and compiler, applies the patches |
 | `build.sh TARGET...` | Runs `link.sh`, then builds targets |
-| `debug/zip.sh LOGNAME` | Builds the whole ROM zip and checks its content |
+| `debug/zip.sh LOGNAME` | Builds the whole ROM zip, checks its content and copies it to `release/` |
 | `debug/check-keys.sh` | Checks that no app is signed with the public test keys; `zip.sh` runs it too |
 | `debug/push.sh ZIP [OLD_ZIP]` | Copies the zip to the micro SD, compares it and reboots to TWRP |
 | `debug/check-install.sh` | In TWRP: compares the installed ROM with the build |
@@ -107,6 +107,8 @@ With this layout, do not add `x00pd.xml` to the ROM source. `link.sh` copies the
 microphone, GPS signal, crashes and SELinux denials. It runs without the computer once started. It needs a saved Wi-Fi network, root for the
 shell, no screen lock, and `test/hw/HwTest.jar`, which `test/hw/build.sh` compiles once from the ROM source. Camera, torch,
 fingerprint and calls need a person; afterwards run `adb shell "su -c sh" < test/manual-device.sh`.
+
+Set `KERNEL=plain` to build without root. The default, `KERNEL=ksu`, includes KernelSU-Next and adds `-KSU` to the zip name.
 
 `debug/push.sh` reboots the phone and deletes `OLD_ZIP` from the micro SD. `test/restart.sh` needs KernelSU-Next.
 
